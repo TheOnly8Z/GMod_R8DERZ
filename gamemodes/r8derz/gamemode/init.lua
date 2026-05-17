@@ -5,20 +5,18 @@ include("shared.lua")
 TEAM_RAIDERS = 1
 
 function GM:PlayerInitialSpawn(ply)
-    ply:SetTeam(TEAM_SPECTATOR)
-    ply:KillSilent()
-    ply:Spectate(OBS_MODE_ROAMING)
+
 end
 
 function GM:PlayerSpawn(ply, transiton)
-    if ply:Team() == TEAM_SPECTATOR then
+    if not self:IsRoundActive() or ply:Team() == TEAM_SPECTATOR then
+        ply:SetTeam(TEAM_SPECTATOR)
         ply:KillSilent()
         ply:Spectate(OBS_MODE_ROAMING)
         return
     end
 
     player_manager.SetPlayerClass(ply, "player_r8")
-
     ply.DeathTime2 = CurTime()
     ply:UnSpectate()
     ply:SetupHands()
@@ -37,11 +35,11 @@ function GM:PlayerDeathSound(ply)
 end
 
 function GM:PostPlayerDeath(ply)
-    ply:SetTeam(TEAM_SPECTATOR)
+    -- ply:SetTeam(TEAM_SPECTATOR)
 end
 
 function GM:PlayerDeathThink(ply)
-    return true -- Blocks default spawn behavior
+    -- return true -- Blocks default spawn behavior
 end
 
 function GM:GetFallDamage(ply, speed)

@@ -5,23 +5,26 @@ end
 function GM:StartRound()
     self:ResetReady()
 
-    -- Initialize objectives
-    self:InitializeObjectives()
+    R8DERZ.RoundPlayerCount = player.GetCount()
 
     -- Initialize spawn and escape areas
     self:InitializeSpawns()
 
+    -- Initialize objectives
+    self:InitializeObjectives()
+
     -- Initialize enemies
 
+    -- Set round state
+    self:SetRoundState(R8DERZ.ROUND_PLAYING)
+
     -- Spawn players
-    R8DERZ.RoundPlayerCount = 0
     for _, ply in player.Iterator() do
         ply:SetTeam(TEAM_RAIDERS)
         ply:Spawn()
-        R8DERZ.RoundPlayerCount = R8DERZ.RoundPlayerCount + 1
     end
 
-    self:SetRoundState(R8DERZ.ROUND_PLAYING)
+    PrintMessage(HUD_PRINTCENTER, "ROUND START")
 end
 
 function GM:StartEscape()
@@ -32,6 +35,8 @@ function GM:StartEscape()
 end
 
 function GM:FinishRound()
+    PrintMessage(HUD_PRINTCENTER, "ROUND END")
+
     self:SetRoundState(R8DERZ.ROUND_FINISHED)
 end
 
@@ -58,12 +63,45 @@ function GM:ThinkRoundState()
         -- something about map vote ig
     else -- ROUND_PLAYING or ROUND_ESCAPE
 
-        local ply_active = 0
+        local ply_active = {}
         for _, ply in player.Iterator() do
-            if ply:Team() == TEAM_RAIDERS then
-                ply_active = ply_active + 1
+            if ply:Team() == TEAM_RAIDERS and ply:Alive() then
+                table.insert(ply_active, ply)
             end
         end
 
+        --[[]
+        if #ply_active == 0 then
+            -- game over man, game over!
+            self:FinishRound()
+        end
+        ]]
+
+        if (self.NextNPCTick or 0) < CurTime() then
+            self.NextNPCTick = CurTime() + 3
+
+            self:SpawnEnemy()
+
+            for entindex, npc in pairs(R8DERZ.SpawnedNPCS) do
+
+                if not IsValid(npc) or npc:Health() <= 0 then
+                    table.remove(R8DERZ.SpawnedNPCS, entindex)
+                    continue
+                end
+
+                if #ply_active > 0 and (not IsValid(npc:GetEnemy()) or npc:HasEnemyEluded()) then
+                    -- lure to player position
+                    local pos = ply_active[math.random(1, #ply_active)]:GetPos()
+
+                    --npc:SetLastPosition(pos)
+                    --npc:SetSchedule(SCHED_FORCED_GO_RUN)
+
+                    npc:SetSchedule(SCHED_ALERT_WALK)
+                    npc:NavSetGoalPos(pos)
+                    npc:StartEngineTask(49, 0) -- TASK_WALK_PATH
+                end
+            end
+
+        end
     end
 end

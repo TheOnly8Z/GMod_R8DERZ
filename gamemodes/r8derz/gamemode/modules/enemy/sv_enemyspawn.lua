@@ -1,34 +1,16 @@
-R8DERZ.GroundNodeVectors = nil
-
--- local defaultrels = {"ww_frag_thrown D_FR 99", "ww_stun_thrown D_FR 99"}
-
-local SIZEOF_INT = 4
-local SIZEOF_SHORT = 2
-local AINET_VERSION_NUMBER = 37
+R8DERZ.SpawnedNPCS = R8DERZ.SpawnedNPCS or {}
 
 local mindist = 2000 * 2000
 local maxdist = math.huge
 
-local function createEnemyNPC()
-    local c = 0
-
-    if not R8DERZ.GroundNodeVectors or table.Count(R8DERZ.GroundNodeVectors) == 0 then
+function GM:SpawnEnemy()
+    if not R8DERZ.Nodes or table.Count(R8DERZ.Nodes) == 0 then
         return
     end
 
-    -- print( "Attempted to spawn new batch of NPCs!" )
-    for i, k in pairs(ents.GetAll()) do
-        if k:IsNPC() then
-            c = c + 1
-        end
-    end
+    if table.Count(R8DERZ.SpawnedNPCS) >= GetConVar("r8_npc_max"):GetInt() then return end
 
-    if c >= GetConVar("r8_npc_max"):GetInt() then return end
-    local a = R8DERZ.GroundNodeVectors[math.random(#R8DERZ.GroundNodeVectors)]
-
-    if not a then
-        return
-    end
+    local a = R8DERZ.Nodes[math.random(#R8DERZ.Nodes)]
 
     for i, k in player.Iterator() do
         local dot = (k:GetPos() - a):GetNormalized():Dot(k:GetAngles():Forward())
@@ -46,6 +28,8 @@ local function createEnemyNPC()
     local squad = table.Random(R8DERZ.Enemies)
     local tospawn = math.random(squad["minsize"], squad["maxsize"])
 
+    local squadname = "r8derz_" .. math.random(0, 999999)
+
     for i = 1, tospawn do
         wp = nil
 
@@ -56,8 +40,8 @@ local function createEnemyNPC()
         local va = a + Vector(0, 0, 8)
         -- Spawn enemies in a circle
         local ang = i * (360 / tospawn)
-        va.x = va.x + math.cos(math.rad(ang)) * 128
-        va.y = va.y + math.sin(math.rad(ang)) * 128
+        va.x = va.x + math.cos(math.rad(ang)) * 72
+        va.y = va.y + math.sin(math.rad(ang)) * 72
 
         local tr = util.TraceHull({
             start = va,
@@ -80,7 +64,7 @@ local function createEnemyNPC()
             enemy:SetModel(squad["model"])
         end
 
-        enemy.lootchance = squad.lootchance or 0.5
+        enemy.lootchance = squad.lootchance or 0
         enemy.loot = squad.loot or {}
 
         enemy:Spawn()
@@ -89,7 +73,7 @@ local function createEnemyNPC()
             enemy:Give(wp)
         end
 
-        for _, k in pairs(squad["rels"]) do
+        for _, k in pairs(squad["rels"] or {}) do
             enemy:AddRelationship(k)
         end
 
@@ -105,16 +89,28 @@ local function createEnemyNPC()
             enemy.bounty = squad["bounty"]
         end
 
+        if squad["squad"] then
+            enemy:SetSquad(squadname)
+        end
+
         enemy:SetHealth(squad["hp"])
         enemy:SetMaxHealth(squad["hp"])
         enemy:SetCurrentWeaponProficiency(squad["prof"])
         enemy.DamageMult = squad["dmgmult"] or 1
         enemy:Fire("StartPatrolling")
         enemy:Fire("SetReadinessHigh")
-        enemy:SetNPCState(NPC_STATE_COMBAT)
+        enemy:SetNPCState(NPC_STATE_ALERT)
         -- print("Enemy spawned at " .. tostring(a))
+
+        R8DERZ.SpawnedNPCS[enemy:EntIndex()] = enemy
     end
 end
+
+hook.Add("EntityRemoved", "R8DERZ_EnemySpawn", function(ent, full)
+    if R8DERZ.SpawnedNPCS[ent:EntIndex()] then
+        R8DERZ.SpawnedNPCS[ent] = nil
+    end
+end)
 
 function GM:OnNPCKilled(npc, atk, inf)
     -- Spawn money entity
@@ -130,7 +126,7 @@ function GM:OnNPCKilled(npc, atk, inf)
 
         -- for every 10 minutes that pass, the money will be increased by 25%
 
-        money = money * R8DERZ:GetMoneyRampUp()
+        --money = money * R8DERZ:GetMoneyRampUp()
 
         if atk:IsPlayer() then
             atk:AddMoney(math.Round(money * math.Rand(0.9, 1.1)))

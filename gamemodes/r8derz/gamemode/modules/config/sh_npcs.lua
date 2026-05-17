@@ -1,63 +1,49 @@
 R8DERZ.Enemies = {}
 
+R8DERZ.MaxNPCs = 50
+
 R8DERZ.Enemies["Combine Elites"] = {
 	["class_type"] = "npc_combine_s",
 	["model"] = "models/combine_super_soldier.mdl",
-	["hp"] = 500,
+	["hp"] = 150,
 	["prof"] = WEAPON_PROFICIENCY_PERFECT,
-	["wpn"] = {"weapon_ar2", "weapon_crossbow", "weapon_shotgun"},
+	["wpn"] = {"weapon_ar2", "weapon_ar2", "weapon_rpg"},
 	["squad"] = 1,
-	["minsize"] = 4,
-	["maxsize"] = 6,
-	["rels"] = {"npc_metropolice D_HT 40", "npc_stalker D_HT 50", "npc_manhack D_FR 80", "npc_hunter D_FR 90"},
-	["bounty"] = 10000,
-	["dmgmult"] = 3,
-	["lootchance"] = 1,
-	["loot"] = {
-		["item_rpg_round"] = 1,
-		["item_ammo_smg1_grenade"] = 1,
-		["item_battery"] = 1,
-	}
+	["minsize"] = 2,
+	["maxsize"] = 3,
+	["bounty"] = 5000,
+	["dmgmult"] = 1.25,
+	["lootchance"] = 0,
 }
 
 R8DERZ.Enemies["Combine Guards"] = {
 	["class_type"] = "npc_combine_s",
 	["model"] = "models/combine_soldier_prisonguard.mdl",
-	["hp"] = 200,
-	["prof"] = WEAPON_PROFICIENCY_VERY_GOOD,
-	["wpn"] = {"weapon_ar2", "weapon_smg1", "weapon_shotgun"},
+	["hp"] = 100,
+	["prof"] = WEAPON_PROFICIENCY_PERFECT,
+	["wpn"] = {"weapon_ar2", "weapon_smg1", "weapon_smg1"},
 	["squad"] = 1,
-	["minsize"] = 6,
-	["maxsize"] = 10,
-	["rels"] = {"npc_metropolice D_HT 40", "npc_stalker D_HT 50", "npc_manhack D_FR 80", "npc_hunter D_FR 90"},
+	["minsize"] = 3,
+	["maxsize"] = 5,
 	["bounty"] = 3000,
-	["dmgmult"] = 3,
-	["lootchance"] = 0.5,
-	["loot"] = {
-		["item_rpg_round"] = 1,
-		["item_ammo_smg1_grenade"] = 1,
-		["item_battery"] = 1,
-	}
+	["dmgmult"] = 1,
+	["lootchance"] = 0,
 }
 
 R8DERZ.Enemies["Combine Soldiers"] = {
 	["class_type"] = "npc_combine_s",
-	["hp"] = 110,
-	["prof"] = WEAPON_PROFICIENCY_AVERAGE,
-	["wpn"] = {"weapon_ar2", "weapon_smg1", "weapon_shotgun"},
+	["hp"] = 80,
+	["prof"] = WEAPON_PROFICIENCY_VERY_GOOD,
+	["wpn"] = {"weapon_smg1", "weapon_smg1", "weapon_shotgun"},
 	["squad"] = 1,
-	["minsize"] = 6,
-	["maxsize"] = 10,
-	["rels"] = {"npc_metropolice D_HT 40", "npc_stalker D_HT 50", "npc_manhack D_FR 80", "npc_hunter D_FR 90"},
+	["minsize"] = 3,
+	["maxsize"] = 5,
 	["bounty"] = 2000,
-	["dmgmult"] = 3,
-	["lootchance"] = 0.25,
-	["loot"] = {
-		["item_rpg_round"] = 1,
-		["item_ammo_smg1_grenade"] = 1,
-	}
+	["dmgmult"] = 1,
+	["lootchance"] = 0,
 }
 
+--[[]
 R8DERZ.Enemies["Cops"] = {
 	["class_type"] = "npc_metropolice",
 	["hp"] = 100,
@@ -130,5 +116,4 @@ R8DERZ.Enemies["Antlion Guard"] = {
 	["bounty"] = 30000,
 	["dmgmult"] = 3
 }
-
-R8DERZ.MaxNPCs = 50
+]]

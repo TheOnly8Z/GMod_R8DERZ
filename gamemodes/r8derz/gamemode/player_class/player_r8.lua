@@ -154,6 +154,7 @@ function PLAYER:StartMove( mv, cmd )
         end
 
         -- Wall climb
+        --[[]
         local tr_climb = util.TraceHull({
             start = ply:EyePos(),
             endpos = ply:EyePos() + (ang:Forward() * 16),
@@ -204,6 +205,7 @@ function PLAYER:StartMove( mv, cmd )
                 done = true
             end
         end
+        ]]
 
         -- Deploy parachute
         if !done and !can_climb and !ply:GetNWBool("r8_parachute") and ply:GetVelocity().z < -300 then

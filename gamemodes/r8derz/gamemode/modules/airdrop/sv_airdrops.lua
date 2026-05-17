@@ -102,6 +102,7 @@ function R8DERZ:GetPlaneEnterPosAng(droppos, size, ideal_ang)
     end
 end
 
+--[[]
 function R8DERZ:SpawnAirdrop()
     local pos, ang = R8DERZ:GetPlaneEnterPosAng(nil, 500)
 
@@ -130,3 +131,4 @@ concommand.Add("r8_admin_airdrop", function(ply, cmd, args, argStr)
     R8DERZ:SpawnAirdrop()
     GAMEMODE:Hint(ply, 0, "Triggered an airdrop.")
 end)
+]]

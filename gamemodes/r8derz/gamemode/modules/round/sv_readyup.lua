@@ -9,7 +9,7 @@ function GM:CheckReady()
         end
     end
 
-    SetGlobal2Bool("R8_RoundReady", ready)
+    SetGlobal2Bool("R8_RoundReady", ready and count >= 1)
     return count
 end
 

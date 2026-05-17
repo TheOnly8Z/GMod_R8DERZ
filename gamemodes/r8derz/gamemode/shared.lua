@@ -60,11 +60,15 @@ include("player_class/player_r8.lua")
 function GM:PostGamemodeLoaded()
     BaseClass.PostGamemodeLoaded(self)
 
+    self:LoadObjectives()
+
     if SERVER then
-        GAMEMODE:GenerateRandomWeaponLists()
+        self:GenerateRandomWeaponLists()
+
+        self:ParseNodeFile()
     end
 
     physenv.SetPerformanceSettings({
-        MaxVelocity = 1000000
+        MaxVelocity = 10000
     })
 end

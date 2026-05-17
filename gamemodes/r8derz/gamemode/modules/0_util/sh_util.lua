@@ -61,3 +61,7 @@ function GM:CalculateProjectilePitch(v, d, h)
     local term = (v ^ 4 - g * (g * d ^ 2 + 2 * h * v ^ 2)) ^ 0.5
     return math.atan2(v ^ 2 - term, g * d) / math.pi * 180, math.atan2(v ^ 2 + term, g * d) / math.pi * 180
 end
+
+function GM:InverseLerp(t, from, to)
+    return (t - from) / (to - from)
+end
