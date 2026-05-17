@@ -1,0 +1,6 @@
+"profiteers"
+{
+	"base"		"base"
+	"title"		"R8DERZ"
+    "menusystem" "1"
+}

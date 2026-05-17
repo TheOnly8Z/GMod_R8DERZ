@@ -1,0 +1,9 @@
+"VertexlitGeneric"
+{
+	"$basetexture" "models/profiteers/vehicles/mw3_littlebird/littlebird_blades"
+	"$bumpmap" "models/profiteers/vehicles/mw3_littlebird/littlebird_blades_n"
+	// "$phongexponenttexture" "models/profiteers/vehicles/mw3_littlebird/littlebird_blades_s"
+	// "$envmapmask" "models/profiteers/vehicles/mw3_littlebird/littlebird_blades_s"
+
+	"$translucent" "1"
+}
