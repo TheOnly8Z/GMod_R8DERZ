@@ -1,6 +1,7 @@
 hook.Add("PlayerSpawn", "R8DRZ_PlayerSpawn", function(ply, trans)
     if trans then return end
 
+    --[[]
     local spawns = {}
     for _, ent in pairs(ents.FindByClass("r8_spawn")) do
         if ent:CPPIGetOwner() == ply and ent:GetAnchored() and ent:WithinBeacon() then
@@ -21,37 +22,40 @@ hook.Add("PlayerSpawn", "R8DRZ_PlayerSpawn", function(ply, trans)
 
         return
     end
+    ]]
 
-    if !R8DERZ.Nodes or table.Count(R8DERZ.Nodes) == 0 then
-        ParseNodeFile()
-    end
+    if GAMEMODE:GetMapType() == R8DERZ.MAPTYPE_LARGE then
+        if !R8DERZ.Nodes or table.Count(R8DERZ.Nodes) == 0 then
+            GAMEMODE:ParseNodeFile()
+        end
 
-    local montecarlotries = {}
+        local montecarlotries = {}
 
-    for i = 1, table.Count(R8DERZ.Nodes) do
-        table.insert(montecarlotries, i)
-    end
+        for i = 1, table.Count(R8DERZ.Nodes) do
+            table.insert(montecarlotries, i)
+        end
 
-    table.Shuffle(montecarlotries)
+        table.Shuffle(montecarlotries)
 
-    for i, k in pairs(montecarlotries) do
-        local pos = R8DERZ.Nodes[k]
+        for i, k in pairs(montecarlotries) do
+            local pos = R8DERZ.Nodes[k]
 
-        local tr = util.TraceHull({
-            start = pos + Vector(0, 0, 32),
-            endpos = pos + Vector(0, 0, 1000000),
-            mins = Vector(-16, -16, 0),
-            maxs = Vector(16, 16, 72),
-            mask = MASK_PLAYERSOLID,
-        })
+            local tr = util.TraceHull({
+                start = pos + Vector(0, 0, 32),
+                endpos = pos + Vector(0, 0, 1000000),
+                mins = Vector(-16, -16, 0),
+                maxs = Vector(16, 16, 72),
+                mask = MASK_PLAYERSOLID,
+            })
 
-        if tr.HitSky then
-            ply:SetPos(tr.HitPos - Vector(0, 0, 72))
-            ply:SetEyeAngles(Angle(0, math.Rand(-180, 180), 0))
+            if tr.HitSky then
+                ply:SetPos(tr.HitPos - Vector(0, 0, 72))
+                ply:SetEyeAngles(Angle(0, math.Rand(-180, 180), 0))
 
-            ply:SetNWBool("r8_parachute_pending", true)
-            timer.Simple(0.1, function() ply:SetNWBool("r8_parachute_auto", true) end)
-            return
+                ply:SetNWBool("r8_parachute_pending", true)
+                timer.Simple(0.1, function() ply:SetNWBool("r8_parachute_auto", true) end)
+                return
+            end
         end
     end
 

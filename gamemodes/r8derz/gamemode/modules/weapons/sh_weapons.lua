@@ -9,7 +9,6 @@ GM.AmmoBlacklist = {
     ["arccw_uo_rgd5"] = true,
 }
 
---[[]
 function GM:WeaponHasInfiniteAmmo(wep)
     if wep.ArcCW then
         return wep:HasInfiniteAmmo()
@@ -36,7 +35,6 @@ hook.Add("ARC9_InfiniteAmmoHook", "profiteers_infiniteammo_arc9", function(wep, 
         return {current = true}
     end
 end)
-]]
 
 GM.RandomPistolSpawnList = {}
 GM.RandomPrimarySpawnList = {}

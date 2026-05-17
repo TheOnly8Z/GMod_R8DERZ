@@ -65,7 +65,7 @@ if SERVER then
                 MapVote.Start(60, true, 20)
             else
                 game.CleanUpMap()
-                for _, ply in pairs(player.GetAll()) do
+                for _, ply in player.Iterator() do
                     ply:Spawn()
                 end
             end

@@ -54,7 +54,7 @@ for _, f in SortedPairs(file.Find(path_vgui .. "*.lua", "LUA"), false) do
     end
 end
 
-include("player_class/player_pf.lua")
+include("player_class/player_r8.lua")
 
 
 function GM:PostGamemodeLoaded()

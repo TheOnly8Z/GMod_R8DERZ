@@ -26,7 +26,7 @@ function R8DERZ:GetPlaneEnterPosAng(droppos, size, ideal_ang)
     size = size or 100
 
     if !droppos and (!R8DERZ.Nodes or table.Count(R8DERZ.Nodes) == 0) then
-        ParseNodeFile()
+        GAMEMODE:ParseNodeFile()
     end
 
     local montecarlotries = {}

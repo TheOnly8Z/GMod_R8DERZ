@@ -40,7 +40,7 @@ end
 function GM:ParsePlayerName(str)
     local candidate = nil
     str = string.lower(str)
-    for _, ply in pairs(player.GetAll()) do
+    for _, ply in player.Iterator() do
         local name = string.lower(ply:GetName())
         if name == str or ply:SteamID() == str or ply:SteamID64() == str then return ply end
         if string.find(name, str) then

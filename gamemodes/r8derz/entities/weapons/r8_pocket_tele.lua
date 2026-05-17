@@ -135,7 +135,7 @@ function SWEP:Think()
             end
         elseif self:GetTeleMode() == 2 then
             if !R8DERZ.Nodes or table.Count(R8DERZ.Nodes) == 0 then
-                ParseNodeFile()
+                GAMEMODE:ParseNodeFile()
             end
 
             local good = false

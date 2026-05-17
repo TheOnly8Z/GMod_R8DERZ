@@ -86,7 +86,7 @@ hook.Add("HUDDrawScoreBoard", "R8DRZ_HUDDrawScoreBoard", function()
                 -- Middle left
                 ShadowBox(bog_x + bbl, bog_y + (bog_h * 0.5) - (c * 2 * 0.5), (bog_w * 0.5) - (bbl * 2), c * 2, SCORE_W)
 
-                for index, p in ipairs(player.GetAll()) do
+                for index, p in player.Iterator() do
                     if not IsValid(pliskin[p]) then
                         local Poncho = vgui.Create("DButton", Pixie)
                         pliskin[p] = Poncho

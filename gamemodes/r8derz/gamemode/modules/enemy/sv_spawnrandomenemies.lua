@@ -1,4 +1,4 @@
-R8DERZ.Nodes = nil
+R8DERZ.GroundNodeVectors = nil
 
 -- local defaultrels = {"ww_frag_thrown D_FR 99", "ww_stun_thrown D_FR 99"}
 
@@ -9,81 +9,11 @@ local AINET_VERSION_NUMBER = 37
 local mindist = 2000 * 2000
 local maxdist = math.huge
 
-local function toUShort(b)
-    local i = {string.byte(b, 1, SIZEOF_SHORT)}
-
-    return i[1] + i[2] * 256
-end
-
-local function toInt(b)
-    local i = {string.byte(b, 1, SIZEOF_INT)}
-
-    i = i[1] + i[2] * 256 + i[3] * 65536 + i[4] * 16777216
-    if i > 2147483647 then return i - 4294967296 end
-
-    return i
-end
-
-local function ReadInt(f)
-    return toInt(f:Read(SIZEOF_INT))
-end
-
-local function ReadUShort(f)
-    return toUShort(f:Read(SIZEOF_SHORT))
-end
-
---Types:
---1 = ?
---2 = info_nodes
---3 = playerspawns
---4 = wall climbers
-function ParseNodeFile()
-    R8DERZ.Nodes = {}
-    print("Parsing node file...")
-    f = file.Open("maps/graphs/" .. game.GetMap() .. ".ain", "rb", "GAME")
-    if not f then return end
-    local ainet_ver = ReadInt(f)
-    local map_ver = ReadInt(f)
-
-    if ainet_ver ~= AINET_VERSION_NUMBER then
-        MsgN("Unknown graph file")
-
-        return
-    end
-
-    local numNodes = ReadInt(f)
-
-    if numNodes < 0 then
-        MsgN("Graph file has an unexpected amount of nodes")
-
-        return
-    end
-
-    for i = 1, numNodes do
-        local v = Vector(f:ReadFloat(), f:ReadFloat(), f:ReadFloat())
-        local yaw = f:ReadFloat()
-        local flOffsets = {}
-
-        for i = 1, NUM_HULLS do
-            flOffsets[i] = f:ReadFloat()
-        end
-
-        local nodetype = f:ReadByte()
-        local nodeinfo = ReadUShort(f)
-        local zone = f:ReadShort()
-        if nodetype == 4 then continue end
-        local node = v
-        table.insert(R8DERZ.Nodes, node)
-    end
-
-    f:Close()
-end
-
 local function createEnemyNPC()
     local c = 0
 
-    if not R8DERZ.Nodes or table.Count(R8DERZ.Nodes) == 0 then
-        ParseNodeFile()
+    if not R8DERZ.GroundNodeVectors or table.Count(R8DERZ.GroundNodeVectors) == 0 then
+        return
     end
 
     -- print( "Attempted to spawn new batch of NPCs!" )
@@ -94,15 +24,13 @@ local function createEnemyNPC()
     end
 
     if c >= GetConVar("r8_npc_max"):GetInt() then return end
-    local a = R8DERZ.Nodes[math.random(#R8DERZ.Nodes)]
+    local a = R8DERZ.GroundNodeVectors[math.random(#R8DERZ.GroundNodeVectors)]
 
     if not a then
-        ParseNodeFile()
-
         return
     end
 
-    for i, k in pairs(player.GetAll()) do
+    for i, k in player.Iterator() do
         local dot = (k:GetPos() - a):GetNormalized():Dot(k:GetAngles():Forward())
         local distSqr = k:GetPos():DistToSqr(a)
 
@@ -233,7 +161,9 @@ function GM:OnNPCKilled(npc, atk, inf)
     end
 end
 
+--[[]
 timer.Create("R8DERZ - Spawn NPCs", 5, 0, function()
     if GetConVar("r8_dev_lonely"):GetBool() then return end
     createEnemyNPC()
 end)
+]]

@@ -49,13 +49,13 @@ hook.Add("PlayerDisconnected", "r8_money", function(ply)
 end)
 
 hook.Add("ShutDown", "r8_money", function()
-    for _, ply in ipairs(player.GetAll()) do
+    for _, ply in player.Iterator() do
         ply:SaveMoney()
     end
 end)
 
 timer.Create("r8_money", 60, 0, function()
-    for _, ply in ipairs(player.GetAll()) do
+    for _, ply in player.Iterator() do
         if ply._money_dirty then
             ply:SaveMoney()
             ply._money_dirty = false
@@ -153,7 +153,7 @@ concommand.Add("r8_admin_addmoney_all", function(ply, cmd, args, argStr)
     end
     amt = math.Round(amt)
 
-    for _, e in pairs(player.GetAll()) do
+    for _, e in player.Iterator() do
         e:AddMoney(amt)
     end
 
