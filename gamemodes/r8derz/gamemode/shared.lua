@@ -7,6 +7,8 @@ GM.Website 	= ""
 
 R8DERZ = {}
 
+TEAM_RAIDERS = 1
+
 DeriveGamemode("sandbox")
 
 -- Load modules
@@ -71,4 +73,8 @@ function GM:PostGamemodeLoaded()
     physenv.SetPerformanceSettings({
         MaxVelocity = 10000
     })
+end
+
+function GM:OnReloaded()
+    self:LoadObjectives()
 end

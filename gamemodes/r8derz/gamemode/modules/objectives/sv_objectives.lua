@@ -1,4 +1,5 @@
-util.AddNetworkString("r8_objective")
+util.AddNetworkString("r8_objective_sync")
+util.AddNetworkString("r8_objective_sync_all")
 
 local function node(i)
     return R8DERZ.NodesFull[i]
@@ -126,7 +127,11 @@ function GM:InitializeObjectives()
             Discovered = false,
             Completed = false,
             Stage = 0,
+            Progress = 0,
             Entity = nil,
+
+            -- used to indicate a sync is needed
+            Dirty = false,
         }
 
         if objTbl.EntityClass then
@@ -153,14 +158,27 @@ function GM:InitializeObjectives()
             local objEntity = ents.Create(objTbl.EntityClass)
             if IsValid(objEntity) then
                 objEntity:SetPos(objPos)
+                objEntity:SetObjectiveIndex(n)
+                objEntity:Spawn()
+                objEntity:Activate()
                 R8DERZ.ActiveObjectives[n].Entity = objEntity
+
+                if isfunction(objTbl.PostMainEntitySpawn) then
+                    objTbl:PostMainEntitySpawn(objEntity, R8DERZ.ActiveObjectives[n])
+                end
 
                 print("placed objective entity " .. objTbl.EntityClass .. " at " .. tostring(objPos))
             else
                 ErrorNoHalt("panic! couldn't create objective entity!")
             end
         end
+
+        if isfunction(objTbl.Initialize) then
+            objTbl:Initialize(data)
+        end
     end
+
+    self:SyncAllObjectives()
 
     PrintTable(R8DERZ.ActiveObjectives)
 end
@@ -207,4 +225,58 @@ function GM:InitializeSpawns()
         R8DERZ.SpawnPos = posListExit[math.random(1, #posListExit)]
     end
 
+end
+
+function GM:ThinkObjectives()
+    if not GAMEMODE:IsRoundActive() then return end
+
+    for i, obj in ipairs(R8DERZ.ActiveObjectives) do
+        if obj.Dirty then
+            self:SyncObjective(i)
+        end
+
+        local objTbl = R8DERZ.Objectives[obj.ShortName]
+
+        if obj.Discovered and not obj.Completed and isfunction(objTbl.Think) then
+            objTbl:Think(obj)
+        end
+    end
+end
+
+local function write_objective(tbl, full)
+    if full then
+        net.WriteString(tbl.ShortName)
+        net.WriteBool(tbl.Primary)
+        net.WriteEntity(tbl.Entity)
+    end
+    net.WriteBool(tbl.Discovered)
+    net.WriteBool(tbl.Completed)
+    net.WriteUInt(tbl.Stage, 4)
+    net.WriteFloat(tbl.Progress)
+end
+
+function GM:SyncAllObjectives(ply)
+    net.Start("r8_objective_sync_all")
+        net.WriteUInt(#R8DERZ.ActiveObjectives, 4)
+        for i = 1, #R8DERZ.ActiveObjectives do
+            write_objective(R8DERZ.ActiveObjectives[i], true)
+        end
+    if ply then
+        net.Send(ply)
+    else
+        net.Broadcast()
+    end
+end
+
+function GM:SyncObjective(i, ply, full)
+    net.Start("r8_objective_sync")
+        net.WriteUInt(i, 4)
+        net.WriteBool(full)
+        write_objective(R8DERZ.ActiveObjectives[i], full)
+    if ply then
+        net.Send(ply)
+    else
+        net.Broadcast()
+        R8DERZ.ActiveObjectives[i].Dirty = false
+    end
 end

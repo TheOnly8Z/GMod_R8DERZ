@@ -163,3 +163,11 @@ timer.Create("R8DERZ - Spawn NPCs", 5, 0, function()
     createEnemyNPC()
 end)
 ]]
+
+function GM:GetAssaultState()
+    return GetGlobal2Bool("R8_Assault", false)
+end
+
+function GM:SetAssaultState(state)
+    SetGlobal2Bool("R8_Assault", state)
+end

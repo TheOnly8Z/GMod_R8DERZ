@@ -2,7 +2,9 @@ DEFINE_BASECLASS("gamemode_base")
 AddCSLuaFile("shared.lua")
 include("shared.lua")
 
-TEAM_RAIDERS = 1
+R8DERZ.MAX_PLAYER_SCALING = 8
+
+util.AddNetworkString("r8_player_loaded")
 
 function GM:PlayerInitialSpawn(ply)
 
@@ -51,6 +53,17 @@ function GM:CreateTeams()
 end
 
 function GM:Tick()
-
     self:ThinkRoundState()
+
+    self:ThinkObjectives()
 end
+
+net.Receive("r8_player_loaded", function(len, ply)
+    if ply.FullyLoaded then return end
+
+    if GAMEMODE:GetRoundState() ~= R8DERZ.ROUND_PREGAME then
+        GAMEMODE:SyncAllObjectives(ply)
+    end
+
+    ply.FullyLoaded = true
+end)

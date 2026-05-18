@@ -3,7 +3,6 @@ R8DERZ.Objectives = R8DERZ.Objectives or {}
 R8DERZ.ActiveObjectives = R8DERZ.ActiveObjectives or {}
 
 function GM:LoadObjectives()
-
     R8DERZ.Objectives = {}
 
     local path = GAMEMODE.FolderName .. "/gamemode/data/objectives/"
@@ -15,7 +14,5 @@ function GM:LoadObjectives()
         local shortname = string.Replace(f, ".lua", "")
 
         R8DERZ.Objectives[shortname] = OBJ
-
-        print(shortname)
     end
 end

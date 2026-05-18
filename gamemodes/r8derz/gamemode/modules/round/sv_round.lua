@@ -14,6 +14,7 @@ function GM:StartRound()
     self:InitializeObjectives()
 
     -- Initialize enemies
+    self:SetAssaultState(false)
 
     -- Set round state
     self:SetRoundState(R8DERZ.ROUND_PLAYING)
@@ -30,6 +31,9 @@ end
 function GM:StartEscape()
 
     -- Activate escape zone
+
+    self:SetAssaultState(true)
+
 
     self:SetRoundState(R8DERZ.ROUND_ESCAPE)
 end
@@ -89,7 +93,7 @@ function GM:ThinkRoundState()
                     continue
                 end
 
-                if #ply_active > 0 and (not IsValid(npc:GetEnemy()) or npc:HasEnemyEluded()) then
+                if self:GetAssaultState() and #ply_active > 0 and (not IsValid(npc:GetEnemy()) or npc:HasEnemyEluded()) then
                     -- lure to player position
                     local pos = ply_active[math.random(1, #ply_active)]:GetPos()
 
@@ -98,7 +102,7 @@ function GM:ThinkRoundState()
 
                     npc:SetSchedule(SCHED_ALERT_WALK)
                     npc:NavSetGoalPos(pos)
-                    npc:StartEngineTask(49, 0) -- TASK_WALK_PATH
+                    npc:StartEngineTask(48, 0) -- TASK_RUN_PATH
                 end
             end
 

@@ -24,6 +24,12 @@ hook.Add("PlayerSpawn", "R8DRZ_PlayerSpawn", function(ply, trans)
     end
     ]]
 
+    -- TODO gotta unstuck
+    if R8DERZ.SpawnPos then
+        ply:SetPos(R8DERZ.SpawnPos + Vector(0, 0, 12))
+        return
+    end
+
     if GAMEMODE:GetMapType() == R8DERZ.MAPTYPE_LARGE then
         if !R8DERZ.Nodes or table.Count(R8DERZ.Nodes) == 0 then
             GAMEMODE:ParseNodeFile()

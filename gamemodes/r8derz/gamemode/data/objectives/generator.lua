@@ -28,31 +28,30 @@ OBJ.ClearanceRadius = 512
 -- Logic
 -----------------------------------------------------------
 --[[
+All functions are serverside only.
 Available properties:
 
 data.ID          - integer, index of this objective for networking
+data.ShortName   - string, the internal name of this objective
 data.Entity      - entity, reference to main obj. entity
 data.Primary     - boolean, set for primary objectives
 data.Discovered  - boolean, set when objective is first approached
 data.Completed   - boolean, set when objective is fully complete
 data.Stage       - integer, current objective stage
+data.Progress    - float, objective-dependent progress
 ]]
 
+-- Called once when objective is created at round start
+function OBJ:Initialize(data) end
+
 -- Called once after main objective entity is spawned, so related entities can be added
--- TODO implement
-function OBJ:PostMainEntitySpawn() end
+function OBJ:PostMainEntitySpawn(ent, data) end
 
--- Called once when objective is interacted for the first time
-function OBJ:OnAwake(data)
-
-end
+-- Called once when objective is discovered (player entered radius and LOS)
+function OBJ:OnDiscover(data) end
 
 -- Called once when objective is completed
-function OBJ:OnComplete(data)
+function OBJ:OnComplete(data) end
 
-end
-
--- Called per tick while objective is awake (interacted for the first time) and not completed
-function OBJ:Think(data)
-
-end
+-- Called per tick while objective is discovered and not completed
+function OBJ:Think(data) end
